@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: tpo-health-calculator
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: BIND_ADDRESS
+        value: "0.0.0.0"

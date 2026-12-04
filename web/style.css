@@ -1,0 +1,81 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #202020;
+  background: #fafafa;
+  font-synthesis: none;
+  accent-color: #262626;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+main { max-width: 930px; margin: 0 auto; padding: 48px 28px 32px; }
+header { margin-bottom: 40px; }
+h1 { font-size: 24px; font-weight: 500; letter-spacing: -.7px; margin: 0 0 10px; }
+header p, .hint { color: #717171; font-size: 12px; line-height: 1.65; }
+header p { margin: 0; }
+.layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+fieldset { margin: 0 0 28px; padding: 0; border: 0; }
+label, legend { font-size: 13px; }
+legend { margin-bottom: 12px; }
+.sex-options { display: flex; gap: 24px; }
+.sex-options label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+input[type=radio] { margin: 0; width: 15px; height: 15px; }
+.measurements { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+input[type=number], select {
+  display: block;
+  width: 100%;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #202020;
+  border-radius: 2px;
+  padding: 11px 8px;
+  font: inherit;
+  font-size: 14px;
+  margin-top: 9px;
+}
+/* Сохраняем встроенные стрелки числовых полей видимыми. */
+input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+select { font-size: 13px; }
+.hint { margin: 10px 0 0; }
+button { width: 100%; margin-top: 26px; padding: 13px; border: 1px solid #262626; border-radius: 2px; background: #262626; color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+button:hover { background: #444; }
+button:disabled { opacity: .5; cursor: wait; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #555; outline-offset: 4px; }
+.error { border-left: 2px solid #333; padding: 4px 0 4px 12px; font-size: 13px; line-height: 1.6; }
+.result { margin-top: 28px; padding-top: 20px; border-top: 1px solid #ddd; }
+.result-line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 13px; }
+.result-line + .hint { margin-bottom: 20px; }
+.result-line strong { font-size: 23px; font-weight: 500; white-space: nowrap; }
+.result-line small { font-size: 11px; font-weight: 400; }
+.visuals { min-width: 0; }
+.control-title { display: flex; justify-content: space-between; align-items: baseline; }
+output { font-size: 14px; font-variant-numeric: tabular-nums; }
+.height-scene { position: relative; height: 285px; margin-top: 14px; }
+.figure { fill: currentColor; stroke: none; }
+.height-figure { position: absolute; bottom: 10px; left: 24%; height: 190px; width: 100px; }
+.height-guide { position: absolute; right: 45px; left: 38%; bottom: 200px; border-top: 1px dashed #aaa; pointer-events: none; }
+.ruler { position: absolute; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.ruler span { font-size: 10px; color: #888; }
+input[type=range] { cursor: pointer; accent-color: #333; }
+.ruler input { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 175px; margin: 0; }
+.age-control { margin-top: 26px; padding-top: 22px; border-top: 1px solid #ddd; }
+.age-figures { display: flex; align-items: flex-end; justify-content: space-between; height: 126px; margin: 16px 0 10px; }
+.baby { width: 40px; height: 45px; color: #888; }
+.elder { width: 49px; height: 98px; color: #888; }
+.current-age { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.current-age svg { width: 48px; height: 96px; transition: height .15s, transform .15s; }
+.current-age span { font-size: 11px; color: #666; }
+#age-range { display: block; width: 100%; margin: 18px 0 0; }
+.range-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: #888; }
+#age-note { font-size: 10px; margin-top: 12px; }
+details { border-top: 1px solid #ddd; margin-top: 42px; padding-top: 18px; font-size: 12px; line-height: 1.7; color: #777; }
+summary { cursor: pointer; color: #555; }
+a { color: inherit; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+@media (max-width: 700px) {
+  main { padding: 28px 20px; }
+  header { margin-bottom: 28px; }
+  .layout { grid-template-columns: 1fr; gap: 34px; }
+  .visuals { border-top: 1px solid #ddd; padding-top: 24px; }
+  .height-figure { left: 30%; }
+}

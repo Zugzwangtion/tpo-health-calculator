@@ -1,0 +1,6 @@
+/build/
+*.log
+/.idea/
+*.iml
+.env
+.env.*
