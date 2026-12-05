@@ -1,7 +1,7 @@
 package health;
 
 public final class Calculator {
-    public record Result(double bmi, String category, double restingCalories, long dailyCalories) {}
+    public record Result(double bmi, String category, double restingCalories, long dailyCalories, double harrisBenedictCalories) {}
 
     public Result calculate(String sex, int age, double height, double weight, String activity) {
         if (!"male".equals(sex) && !"female".equals(sex)) {
@@ -20,8 +20,19 @@ public final class Calculator {
         double meters = height / 100;
         double bmi = weight / (meters * meters);
         double resting = 10 * weight + 6.25 * height - 5 * age + (sex.equals("male") ? 5 : -161);
+        double harrisBenedict = sex.equals("male")
+                ? 88.362 + 13.397 * weight + 4.799 * height - 5.677 * age
+                : 447.593 + 9.247 * weight + 3.098 * height - 4.330 * age;
         // Категорию определяем до округления, иначе значение у границы попадёт не в ту группу.
-        return new Result(bmi, category(bmi), resting, Math.round(resting * factor));
+        return new Result(bmi, category(bmi), resting, Math.round(resting * factor), harrisBenedict);
+    }
+
+    public double waistToHeightRatio(double waist, double height) {
+        checkRange(height, 100, 250, "Рост: от 100 до 250 см.");
+        if (!Double.isFinite(waist) || waist <= 0) {
+            throw new IllegalArgumentException("Обхват талии должен быть больше 0 см.");
+        }
+        return waist / height;
     }
 
     public String category(double bmi) {

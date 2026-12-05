@@ -10,7 +10,14 @@ public class CalculatorTest {
         near(70 / (1.75 * 1.75), male.bmi());
         near(1673.75, male.restingCalories());
         near(2009, male.dailyCalories());
-        near(1507.75, calculator.calculate("female", 25, 175, 70, "low").restingCalories());
+        var female = calculator.calculate("female", 25, 175, 70, "low");
+        near(1507.75, female.restingCalories());
+        near(1724.052, male.harrisBenedictCalories());
+        near(1528.783, female.harrisBenedictCalories());
+        near(0.5, calculator.waistToHeightRatio(87.5, 175));
+        rejects(() -> calculator.waistToHeightRatio(0, 175));
+        rejects(() -> calculator.waistToHeightRatio(-80, 175));
+        rejects(() -> calculator.waistToHeightRatio(Double.POSITIVE_INFINITY, 175));
         String[] activity = {"low", "light", "moderate", "high"};
         long[] calories = {2009, 2301, 2594, 2887};
         for (int i = 0; i < activity.length; i++) {

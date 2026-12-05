@@ -51,11 +51,16 @@ public final class Server {
             int age;
             try { age = Integer.parseInt(required(form, "age")); }
             catch (NumberFormatException e) { throw new IllegalArgumentException("Возраст: целое число от 18 до 100 лет."); }
+            double height = number(form, "height", "Рост");
             Calculator.Result result = CALCULATOR.calculate(required(form, "sex"), age,
-                    number(form, "height", "Рост"), number(form, "weight", "Вес"), required(form, "activity"));
+                    height, number(form, "weight", "Вес"), required(form, "activity"));
+            String ratio = form.getOrDefault("waist", "").isBlank() ? "null"
+                    : Double.toString(CALCULATOR.waistToHeightRatio(number(form, "waist", "Обхват талии"), height));
             String json = String.format(Locale.ROOT,
-                    "{\"bmi\":%.8f,\"category\":\"%s\",\"restingCalories\":%.4f,\"dailyCalories\":%d}",
-                    result.bmi(), result.category(), result.restingCalories(), result.dailyCalories());
+                    "{\"bmi\":%.8f,\"category\":\"%s\",\"restingCalories\":%.4f,\"dailyCalories\":%d,"
+                            + "\"harrisBenedictCalories\":%.4f,\"waistToHeightRatio\":%s}",
+                    result.bmi(), result.category(), result.restingCalories(), result.dailyCalories(),
+                    result.harrisBenedictCalories(), ratio);
             send(exchange, 200, "application/json", json);
         } catch (IllegalArgumentException e) {
             String message = e.getMessage() == null ? "Некорректные данные." : e.getMessage();
@@ -104,6 +109,7 @@ public final class Server {
             case "/" -> "/web/index.html";
             case "/style.css" -> "/web/style.css";
             case "/app.js" -> "/web/app.js";
+            case "/body-fat-distribution.jpg", "/body-fat-men.jpg", "/body-fat-women.jpg" -> "/web" + path;
             default -> null;
         };
         if (resource == null) { send(exchange, 404, "text/plain", "Страница не найдена."); return; }
@@ -113,14 +119,22 @@ public final class Server {
         }
         try (var stream = Server.class.getResourceAsStream(resource)) {
             if (stream == null) { send(exchange, 500, "text/plain", "Не найдены файлы сайта."); return; }
-            String type = resource.endsWith(".css") ? "text/css" : resource.endsWith(".js") ? "text/javascript" : "text/html";
-            send(exchange, 200, type, new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            String type = switch (resource.substring(resource.lastIndexOf('.'))) {
+                case ".css" -> "text/css; charset=utf-8";
+                case ".js" -> "text/javascript; charset=utf-8";
+                case ".jpg" -> "image/jpeg";
+                default -> "text/html; charset=utf-8";
+            };
+            sendBytes(exchange, 200, type, stream.readAllBytes());
         }
     }
 
     private static void send(HttpExchange exchange, int status, String type, String body) throws IOException {
-        byte[] data = body.getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", type + "; charset=utf-8");
+        sendBytes(exchange, status, type + "; charset=utf-8", body.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void sendBytes(HttpExchange exchange, int status, String type, byte[] data) throws IOException {
+        exchange.getResponseHeaders().set("Content-Type", type);
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
         exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
         exchange.sendResponseHeaders(status, data.length);

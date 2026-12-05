@@ -77,6 +77,18 @@ form.elements.activity.addEventListener('change', () => {
 });
 updateFigures();
 
+function showCalorieGoals({ dailyCalories }) {
+  const fastLoss = dailyCalories - 600;
+  const weightLoss = dailyCalories - 300;
+  // Значения в диапазоне низкокалорийных диет NICE требуют наблюдения специалиста.
+  document.getElementById('fast-loss').textContent = fastLoss > 1200 ? integer.format(fastLoss) : '—';
+  document.getElementById('weight-loss').textContent = weightLoss > 1200 ? integer.format(weightLoss) : '—';
+  document.getElementById('daily').textContent = integer.format(dailyCalories);
+  document.getElementById('weight-gain').textContent = integer.format(dailyCalories + 300);
+
+  document.getElementById('calorie-goals-note').hidden = fastLoss > 1200;
+}
+
 function clearResult() {
   results.hidden = true;
   empty.hidden = false;
@@ -100,6 +112,7 @@ form.addEventListener('submit', async (event) => {
       height: form.elements.height.value,
       weight: form.elements.weight.value,
       activity: form.elements.activity.value,
+      waist: form.elements.waist.value,
     });
     const response = await fetch('/api/calculate', {
       method: 'POST', body, signal: AbortSignal.timeout(10000),
@@ -108,8 +121,15 @@ form.addEventListener('submit', async (event) => {
     if (!response.ok) throw new Error(data.error || 'Не удалось выполнить расчёт.');
     document.getElementById('bmi').textContent = decimal.format(data.bmi);
     document.getElementById('category').textContent = data.category;
-    document.getElementById('daily').textContent = integer.format(data.dailyCalories);
+    showCalorieGoals(data);
     document.getElementById('resting').textContent = integer.format(data.restingCalories);
+    document.getElementById('harris-benedict').textContent = integer.format(data.harrisBenedictCalories);
+    document.getElementById('bmr-difference').textContent =
+      integer.format(Math.abs(data.harrisBenedictCalories - data.restingCalories));
+    const hasWaistRatio = Number.isFinite(data.waistToHeightRatio);
+    document.getElementById('waist-result-line').hidden = !hasWaistRatio;
+    document.getElementById('waist-ratio').textContent = hasWaistRatio
+      ? decimal.format(data.waistToHeightRatio) : '';
     empty.hidden = true;
     results.hidden = false;
   } catch (exception) {
