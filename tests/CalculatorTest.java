@@ -18,6 +18,20 @@ public class CalculatorTest {
         rejects(() -> calculator.waistToHeightRatio(0, 175));
         rejects(() -> calculator.waistToHeightRatio(-80, 175));
         rejects(() -> calculator.waistToHeightRatio(Double.POSITIVE_INFINITY, 175));
+        near(20.784030, calculator.bodyFatPercent("male", 175, 90.0, 38.0, null));
+        near(30.236806, calculator.bodyFatPercent("female", 165, 75.0, 32.0, 100.0));
+        near(20.784030, calculator.bodyFatPercent("male", 175, 90.0, 38.0, 100.0));
+        absent(calculator.bodyFatPercent("male", 175, null, null, null));
+        absent(calculator.bodyFatPercent("male", 175, 90.0, null, null));
+        absent(calculator.bodyFatPercent("female", 165, 75.0, 32.0, null));
+        rejects(() -> calculator.bodyFatPercent("male", 175, 38.0, 38.0, null));
+        rejects(() -> calculator.bodyFatPercent("female", 165, 10.0, 32.0, 10.0));
+        rejects(() -> calculator.bodyFatPercent("male", 175, 39.0, 38.0, null));
+        rejects(() -> calculator.bodyFatPercent("male", 175, 1000.0, 38.0, null));
+        rejects(() -> calculator.bodyFatPercent("female", 165, 75.0, 32.0, Double.NaN));
+        rejects(() -> calculator.bodyFatPercent("male", 175, null, -1.0, null));
+        rejects(() -> calculator.bodyFatPercent("unknown", 175, 90.0, 38.0, null));
+        rejects(() -> calculator.bodyFatPercent("male", 99, 90.0, 38.0, null));
         String[] activity = {"low", "light", "moderate", "high"};
         long[] calories = {2009, 2301, 2594, 2887};
         for (int i = 0; i < activity.length; i++) {
@@ -46,7 +60,14 @@ public class CalculatorTest {
     }
 
     private static void near(double expected, double actual) {
-        if (Math.abs(expected - actual) > 0.000001) throw new AssertionError(expected + " != " + actual);
+        if (!Double.isFinite(actual) || Math.abs(expected - actual) > 0.000001) {
+            throw new AssertionError(expected + " != " + actual);
+        }
+        passed++;
+    }
+
+    private static void absent(Double actual) {
+        if (actual != null) throw new AssertionError("Expected no body-fat estimate");
         passed++;
     }
 

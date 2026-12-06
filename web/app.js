@@ -10,6 +10,19 @@ const heightInput = document.getElementById('height');
 const ageInput = document.getElementById('age');
 const heightRange = document.getElementById('height-range');
 const ageRange = document.getElementById('age-range');
+const units = form.elements.units;
+const clearSaved = document.getElementById('clear-saved');
+const storageStatus = document.getElementById('storage-status');
+const storageKey = 'health-calculator.inputs.v1';
+const centimetersPerInch = 2.54;
+const factors = { height: centimetersPerInch, weight: 0.45359237, waist: centimetersPerInch,
+  navyWaist: centimetersPerInch, neck: centimetersPerInch, hips: centimetersPerInch };
+const measurements = Object.keys(factors);
+const defaults = Object.fromEntries(measurements.map(name => [name, form.elements[name].value]));
+let metric = { ...defaults };
+const decimalInput = /^[+-]?\d+(?:\.\d+)?$/;
+// До 15 значащих цифр убирают артефакты двоичного умножения при вводе в дюймах или фунтах.
+const wireNumber = new Intl.NumberFormat('en-US', { useGrouping: false, maximumSignificantDigits: 15 });
 const activityHints = {
   low: 'Сидячий образ жизни, мало движения и нет регулярных тренировок.',
   light: 'Сидячая работа, прогулки и 1–2 лёгкие тренировки в неделю.',
@@ -40,7 +53,8 @@ function updateFigures() {
   heightFigure.style.height = `${figureHeight}px`;
   heightFigure.style.width = `${figureHeight / 2}px`;
   document.getElementById('height-guide').style.bottom = `${10 + figureHeight * 0.965}px`;
-  document.getElementById('height-output').textContent = heightInput.value === '' ? '—' : `${heightInput.value} см`;
+  document.getElementById('height-output').textContent = heightInput.value === '' ? '—'
+    : `${heightInput.value} ${units.value === 'imperial' ? 'дюйм.' : 'см'}`;
 
   const age = Number(ageRange.value);
   const ageFigure = document.getElementById('age-figure');
@@ -53,29 +67,91 @@ function updateFigures() {
   document.getElementById('age-caption').textContent = label;
 }
 
-function syncNumber(input, range) {
+function syncRange(value, range) {
   // Не исправляем введённые пользователем ошибки молча: их проверит сервер.
-  if (input.value !== '' && Number.isFinite(input.valueAsNumber)) {
-    range.value = String(Math.min(Number(range.max), Math.max(Number(range.min), input.valueAsNumber)));
-  }
-  updateFigures();
+  const number = Number(value);
+  if (value !== '' && Number.isFinite(number)) range.value = String(number);
 }
 
-heightInput.addEventListener('input', () => syncNumber(heightInput, heightRange));
-ageInput.addEventListener('input', () => syncNumber(ageInput, ageRange));
-heightRange.addEventListener('input', () => {
-  heightInput.value = heightRange.value;
-  updateFigures();
-});
-ageRange.addEventListener('input', () => {
-  ageInput.value = ageRange.value;
-  updateFigures();
-});
-form.querySelectorAll('input[name="sex"]').forEach(input => input.addEventListener('change', updateFigures));
-form.elements.activity.addEventListener('change', () => {
+// При переключении меняется только отображение. Пересчёт в СИ идёт при вводе.
+function showMeasurement(name) {
+  const input = form.elements[name];
+  const imperial = units.value === 'imperial';
+  const value = Number(metric[name]);
+  input.value = imperial && decimalInput.test(metric[name]) && Number.isFinite(value)
+    ? String(Math.round(value / factors[name])) : metric[name];
+  input.labels[0].querySelector('[data-unit]').textContent = name === 'weight'
+    ? (imperial ? 'фунт.' : 'кг') : (imperial ? 'дюйм.' : 'см');
+}
+
+function showUnits() {
+  measurements.forEach(showMeasurement);
+  const imperial = units.value === 'imperial';
+  for (const [input, min, max] of [[heightInput, 100, 250], [form.elements.weight, 30, 300]]) {
+    const factor = imperial ? factors[input.name] : 1;
+    input.min = String(Math.ceil(min / factor));
+    input.max = String(Math.floor(max / factor));
+    input.step = !imperial && input.name === 'weight' ? '0.1' : '1';
+  }
+  document.getElementById('ruler-span').textContent = imperial
+    ? Math.round(Number(heightRange.max) / centimetersPerInch) : heightRange.max;
+  document.getElementById('ruler-span-2').textContent = imperial
+    ? Math.round(Number(heightRange.min) / centimetersPerInch) : heightRange.min;
+  heightRange.setAttribute('aria-label', imperial ? 'Рост в дюймах' : 'Рост в сантиметрах');
+}
+
+function updateForm() {
+  form.dataset.mode = form.elements.mode.value;
+  const female = form.elements.sex.value === 'female';
+  document.getElementById('hips-label').hidden = !female;
+  document.getElementById('hips-guide').hidden = !female;
+  document.getElementById('abdomen-tape').toggleAttribute('hidden', female);
+  document.getElementById('waist-tape').toggleAttribute('hidden', !female);
+  const waistLabel = female ? 'Талия' : 'Живот';
+  document.getElementById('navy-waist-label').textContent = waistLabel;
+  document.getElementById('waist-guide-title').textContent = waistLabel;
+  document.getElementById('waist-guide-text').textContent = female ? 'В самом узком месте.' : 'На уровне пупка.';
   document.getElementById('activity-hint').textContent = activityHints[form.elements.activity.value];
-});
-updateFigures();
+  syncRange(metric.height, heightRange);
+  syncRange(ageInput.value, ageRange);
+  updateFigures();
+  const sliderHeight = units.value === 'imperial'
+    ? Math.round(Number(heightRange.value) / centimetersPerInch) + ' дюйм.'
+    : heightRange.value + ' см';
+  heightRange.setAttribute('aria-valuetext', sliderHeight);
+}
+
+function restoreInputs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (!saved) return;
+    for (const name of measurements) {
+      if (typeof saved.metric?.[name] === 'string') metric[name] = saved.metric[name];
+    }
+    if (typeof saved.age === 'string') ageInput.value = saved.age;
+    if (saved.sex === 'female') form.elements.sex.value = 'female';
+    if (Object.hasOwn(activityHints, saved.activity)) form.elements.activity.value = saved.activity;
+    if (saved.units === 'imperial') units.value = 'imperial';
+  } catch {
+    // Калькулятор работает и при недоступном или повреждённом хранилище.
+  }
+}
+
+function saveInputs() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      metric, units: units.value, sex: form.elements.sex.value,
+      age: ageInput.value, activity: form.elements.activity.value,
+    }));
+    storageStatus.textContent = 'Введённые данные сохраняются в этом браузере.';
+  } catch {
+    storageStatus.textContent = 'Браузер не смог сохранить данные.';
+  }
+}
+
+restoreInputs();
+showUnits();
+updateForm();
 
 function showCalorieGoals({ dailyCalories }) {
   const fastLoss = dailyCalories - 600;
@@ -95,41 +171,71 @@ function clearResult() {
   error.hidden = true;
 }
 
-// Изменённые поля больше не соответствуют старому результату.
-form.addEventListener('input', clearResult);
-form.addEventListener('change', clearResult);
+form.addEventListener('input', ({ target }) => {
+  if (target.name === 'units') {
+    showUnits();
+  } else if (target === heightRange) {
+    metric.height = heightRange.value;
+    showMeasurement('height');
+  } else if (target === ageRange) {
+    ageInput.value = ageRange.value;
+  } else if (target.name === 'sex') {
+    // Для мужской и женской формул точка измерения талии различается.
+    metric.navyWaist = '';
+    showMeasurement('navyWaist');
+  } else if (measurements.includes(target.name)) {
+    const value = target.value.trim().replace(',', '.');
+    const converted = Number(value) * factors[target.name];
+    metric[target.name] = units.value === 'imperial' && decimalInput.test(value)
+      && Number.isFinite(converted) ? wireNumber.format(converted) : value;
+  }
+  updateForm();
+  clearResult();
+  saveInputs();
+});
+
+clearSaved.addEventListener('click', () => {
+  try {
+    localStorage.removeItem(storageKey);
+    storageStatus.textContent = 'Сохранённые данные удалены.';
+  } catch {
+    storageStatus.textContent = 'Браузер не смог удалить сохранённые данные.';
+  }
+  const mode = form.elements.mode.value;
+  form.reset();
+  form.elements.mode.value = mode;
+  metric = { ...defaults };
+  showUnits();
+  updateForm();
+  clearResult();
+});
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   clearResult();
   button.disabled = true;
+  clearSaved.disabled = true;
   form.querySelectorAll('input, select').forEach(input => input.disabled = true);
   panel.setAttribute('aria-busy', 'true');
   try {
     // FormData не включает disabled-поля, поэтому читаем значения явно.
-    const body = new URLSearchParams({
-      sex: form.querySelector('input[name="sex"]:checked')?.value || '',
-      age: form.elements.age.value,
-      height: form.elements.height.value,
-      weight: form.elements.weight.value,
-      activity: form.elements.activity.value,
-      waist: form.elements.waist.value,
-    });
+    const sex = form.elements.sex.value;
+    const navy = form.elements.mode.value === 'navy';
+    const body = new URLSearchParams({ sex, height: metric.height });
+    const fields = navy
+      ? { mode: 'navy', navyWaist: metric.navyWaist, neck: metric.neck, hips: sex === 'female' ? metric.hips : '' }
+      : { age: ageInput.value, weight: metric.weight, waist: metric.waist, activity: form.elements.activity.value };
+    for (const [name, value] of Object.entries(fields)) body.set(name, value);
     const response = await fetch('/api/calculate', {
       method: 'POST', body, signal: AbortSignal.timeout(10000),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Не удалось выполнить расчёт.');
-    document.getElementById('bmi').textContent = decimal.format(data.bmi);
-    document.getElementById('category').textContent = data.category;
-    showCalorieGoals(data);
-    document.getElementById('resting').textContent = integer.format(data.restingCalories);
-    document.getElementById('harris-benedict').textContent = integer.format(data.harrisBenedictCalories);
-    document.getElementById('bmr-difference').textContent =
-      integer.format(Math.abs(data.harrisBenedictCalories - data.restingCalories));
-    const hasWaistRatio = Number.isFinite(data.waistToHeightRatio);
-    document.getElementById('waist-result-line').hidden = !hasWaistRatio;
-    document.getElementById('waist-ratio').textContent = hasWaistRatio
-      ? decimal.format(data.waistToHeightRatio) : '';
+    if (navy) {
+      document.getElementById('body-fat-percent').textContent = `${decimal.format(data.bodyFatPercent)} %`;
+    } else {
+      showBmi(data);
+    }
     empty.hidden = true;
     results.hidden = false;
   } catch (exception) {
@@ -138,7 +244,21 @@ form.addEventListener('submit', async (event) => {
     error.hidden = false;
   } finally {
     button.disabled = false;
+    clearSaved.disabled = false;
     form.querySelectorAll('input, select').forEach(input => input.disabled = false);
     panel.setAttribute('aria-busy', 'false');
   }
 });
+
+function showBmi(data) {
+  document.getElementById('bmi').textContent = decimal.format(data.bmi);
+  document.getElementById('category').textContent = data.category;
+  showCalorieGoals(data);
+  document.getElementById('resting').textContent = integer.format(data.restingCalories);
+  document.getElementById('harris-benedict').textContent = integer.format(data.harrisBenedictCalories);
+  document.getElementById('bmr-difference').textContent =
+    integer.format(Math.abs(data.harrisBenedictCalories - data.restingCalories));
+  const hasWaistRatio = Number.isFinite(data.waistToHeightRatio);
+  document.getElementById('waist-result-line').hidden = !hasWaistRatio;
+  document.getElementById('waist-ratio').textContent = hasWaistRatio ? decimal.format(data.waistToHeightRatio) : '';
+}

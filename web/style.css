@@ -46,6 +46,30 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .result-line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 13px; }
 .result-line + .hint { margin-bottom: 20px; }
 .waist-measurement { margin-bottom: 20px; }
+.calculator-modes { padding-bottom: 10px; border-bottom: 1px solid #ddd; }
+.segmented { display: flex; flex-wrap: wrap; gap: 4px; }
+.segmented label { position: relative; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; }
+.segmented span { display: block; padding: 8px 16px; border: 1px solid #ccc; border-radius: 2px; }
+.segmented input:checked + span { background: #262626; border-color: #262626; color: #fff; }
+.segmented input:focus-visible + span { outline: 2px solid #555; outline-offset: 3px; }
+#calculator:not([data-mode="navy"]) .navy-only,
+#calculator[data-mode="navy"] .bmi-only,
+#calculator[data-mode="navy"] + details { display: none; }
+#calculator[data-mode="navy"] #measurements { grid-template-columns: 1fr; }
+#units { margin-bottom: 20px; }
+#navy-measurements .measurements { margin: 10px 0 0; }
+#navy-guide h2 { margin: 0 0 14px; font-size: 15px; }
+.measurement-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.measurement-guide figure { margin: 0; padding: 12px; border: 1px solid #ddd; border-radius: 2px; background: #fff; }
+.measurement-guide svg { display: block; width: 100%; height: 128px; fill: #eee; stroke: #555; stroke-width: 1.4; }
+.measurement-guide .navel { fill: #555; stroke: none; }
+.measurement-guide .tape { fill: none; stroke: #a53d2a; stroke-width: 2.7; }
+.measurement-guide figcaption { margin-top: 8px; font-size: 12px; line-height: 1.5; }
+.measurement-guide strong { display: block; }
+#hips-guide { grid-column: 1 / -1; }
+.secondary { margin-top: 10px; background: transparent; color: #262626; border-color: #ccc; }
+.secondary:hover { background: #eee; }
 #waist-result-line { margin-bottom: 20px; }
 #waist-result-line[hidden] { display: none; }
 .calorie-goals h2 { margin: 20px 0 0; font-size: 15px; }

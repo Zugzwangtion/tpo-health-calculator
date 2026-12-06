@@ -48,24 +48,39 @@ public final class Server {
         }
         try {
             Map<String, String> form = parseForm(new String(bytes, StandardCharsets.UTF_8));
+            double height = number(form, "height", "Рост");
+            String sex = required(form, "sex");
+            if ("navy".equals(form.get("mode"))) {
+                Double percent = bodyFat(form, sex, height);
+                if (percent == null) throw new IllegalArgumentException("Заполните все обхваты для US Navy.");
+                send(exchange, 200, "application/json", "{\"bodyFatPercent\":" + percent + "}");
+                return;
+            }
             int age;
             try { age = Integer.parseInt(required(form, "age")); }
             catch (NumberFormatException e) { throw new IllegalArgumentException("Возраст: целое число от 18 до 100 лет."); }
-            double height = number(form, "height", "Рост");
-            Calculator.Result result = CALCULATOR.calculate(required(form, "sex"), age,
+            Calculator.Result result = CALCULATOR.calculate(sex, age,
                     height, number(form, "weight", "Вес"), required(form, "activity"));
             String ratio = form.getOrDefault("waist", "").isBlank() ? "null"
                     : Double.toString(CALCULATOR.waistToHeightRatio(number(form, "waist", "Обхват талии"), height));
+            Double bodyFat = bodyFat(form, sex, height);
             String json = String.format(Locale.ROOT,
                     "{\"bmi\":%.8f,\"category\":\"%s\",\"restingCalories\":%.4f,\"dailyCalories\":%d,"
-                            + "\"harrisBenedictCalories\":%.4f,\"waistToHeightRatio\":%s}",
+                            + "\"harrisBenedictCalories\":%.4f,\"waistToHeightRatio\":%s,\"bodyFatPercent\":%s}",
                     result.bmi(), result.category(), result.restingCalories(), result.dailyCalories(),
-                    result.harrisBenedictCalories(), ratio);
+                    result.harrisBenedictCalories(), ratio, bodyFat);
             send(exchange, 200, "application/json", json);
         } catch (IllegalArgumentException e) {
             String message = e.getMessage() == null ? "Некорректные данные." : e.getMessage();
             send(exchange, 400, "application/json", "{\"error\":\"" + escape(message) + "\"}");
         }
+    }
+
+    private static Double bodyFat(Map<String, String> form, String sex, double height) {
+        return CALCULATOR.bodyFatPercent(sex, height,
+                optionalNumber(form, "navyWaist", "Талия US Navy"),
+                optionalNumber(form, "neck", "Шея"),
+                "female".equals(sex) ? optionalNumber(form, "hips", "Бёдра") : null);
     }
 
     private static Map<String, String> parseForm(String body) {
@@ -84,6 +99,10 @@ public final class Server {
         String value = form.get(name);
         if (value == null || value.isBlank()) throw new IllegalArgumentException("Заполните все поля.");
         return value;
+    }
+
+    private static Double optionalNumber(Map<String, String> form, String name, String label) {
+        return form.getOrDefault(name, "").isBlank() ? null : number(form, name, label);
     }
 
     private static double number(Map<String, String> form, String name, String label) {
