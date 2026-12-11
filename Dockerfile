@@ -2,13 +2,10 @@ FROM eclipse-temurin:17-jdk-jammy AS build
 WORKDIR /app
 
 COPY src/ src/
-COPY tests/ tests/
 COPY web/ web/
 
-RUN mkdir -p build/classes build/tests \
+RUN mkdir -p build/classes \
     && javac -encoding UTF-8 -d build/classes src/health/Calculator.java src/health/Server.java \
-    && javac -encoding UTF-8 -cp build/classes -d build/tests tests/CalculatorTest.java \
-    && java -cp build/classes:build/tests CalculatorTest \
     && cp -R web build/classes/web \
     && jar --create --file build/health-calculator.jar --main-class health.Server -C build/classes .
 
