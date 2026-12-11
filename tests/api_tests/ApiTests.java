@@ -15,13 +15,38 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ApiTests {
 
+    //адрес
     private static final URI CALCULATE_URL =
             URI.create("http://localhost:8080/api/calculate");
 
+    //базовый запрос
     private static final String BASE_FORM =
             "sex=male&age=25&height=175&weight=70&activity=low";
 
+    //объект клиента для отправки сообщений
     private final HttpClient client = HttpClient.newHttpClient();
+
+    //метод для пост запросов
+    private HttpResponse<String> postCalculate(String body) throws Exception {
+        var request = HttpRequest.newBuilder(CALCULATE_URL)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+
+        return client.send(request, HttpResponse.BodyHandlers.ofString()); //отправляет сформированный запрос
+        //а ретерн возвращает ответ сервера в виде строки
+    }
+    //создаается кортеж из тела ответа с помощью мап вида (ключ: значение)
+    private Map<?, ?> parseJson(HttpResponse<String> response) {
+        return new Json().toType(response.body(), Map.class);
+    }
+
+    private double number(Map<?, ?> result, String field) {
+        return assertInstanceOf(Number.class, result.get(field), field).doubleValue();
+        //гет достает значение по ключу (второй аргумент - то что проверяется)
+        //нумбер класс - то какой тип ожидаем, а третее поле - то что показываем при падении теста
+    }
+
 
     // Проверяем ответ API на обычный расчёт ИМТ без обхватов.
     @Test
@@ -36,6 +61,7 @@ class ApiTests {
         assertEquals(1724.052, number(result, "harrisBenedictCalories"), 0.0001);
         assertEquals(2009.0, number(result, "dailyCalories"));
 
+        //Проверяем, что сервер сделал с необязательными обхватами
         assertTrue(result.containsKey("waistToHeightRatio"));
         assertNull(result.get("waistToHeightRatio"));
         assertTrue(result.containsKey("bodyFatPercent"));
@@ -94,22 +120,6 @@ class ApiTests {
         assertEquals(20.784030, number(result, "bodyFatPercent"), 0.000001);
     }
 
-    private HttpResponse<String> postCalculate(String body) throws Exception {
-        var request = HttpRequest.newBuilder(CALCULATE_URL)
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
-
-        return client.send(request, HttpResponse.BodyHandlers.ofString());
-    }
-
-    private Map<?, ?> parseJson(HttpResponse<String> response) {
-        return new Json().toType(response.body(), Map.class);
-    }
-
-    private double number(Map<?, ?> result, String field) {
-        return assertInstanceOf(Number.class, result.get(field), field).doubleValue();
-    }
 
     // Проверяем расчёт процента жира по US Navy для женщины.
     @Test
