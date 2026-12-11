@@ -39,41 +39,41 @@
     <form id="calculator" novalidate data-qa="calculator-form">
       <div class="layout" id="layout" data-qa="layout">
         <section class="data" aria-label="Данные для расчёта" id="data" data-qa="data">
-          <fieldset class="segmented calculator-modes" aria-label="Режим калькулятора">
-            <label><input type="radio" name="mode" value="bmi" checked><span>ИМТ</span></label>
-            <label><input type="radio" name="mode" value="navy"><span>US Navy</span></label>
+          <fieldset class="segmented calculator-modes" aria-label="Режим калькулятора" data-qa="mode-switch">
+            <label data-qa="mode-bmi"><input type="radio" name="mode" value="bmi" checked data-qa="mode-bmi-radio"><span>ИМТ</span></label>
+            <label data-qa="mode-navy"><input type="radio" name="mode" value="navy" data-qa="mode-navy-radio"><span>US Navy</span></label>
           </fieldset>
-          <fieldset class="segmented" id="units">
+          <fieldset class="segmented" id="units" data-qa="units-switch">
             <legend>Единицы измерения</legend>
-            <label><input type="radio" name="units" value="metric" checked><span>см и кг</span></label>
-            <label><input type="radio" name="units" value="imperial"><span>дюймы и фунты</span></label>
+            <label data-qa="units-metric"><input type="radio" name="units" value="metric" checked data-qa="units-metric-radio"><span>см и кг</span></label>
+            <label data-qa="units-imperial"><input type="radio" name="units" value="imperial" data-qa="units-imperial-radio"><span>дюймы и фунты</span></label>
           </fieldset>
           <fieldset id="data-fieldset" data-qa="data-fieldset"><legend id="data-fieldset-legend" data-qa="data-fieldset-legend">Пол</legend><div class="sex-options" id="sex-options" data-qa="sex-options">
             <label id="sex-options-label" data-qa="sex-options-label"><input type="radio" name="sex" value="male" checked id="sex-male" data-qa="sex-male"><span id="sex-options-label-span" data-qa="sex-options-label-span">Мужской</span></label>
             <label id="sex-options-label-2" data-qa="sex-options-label-2"><input type="radio" name="sex" value="female" id="sex-female" data-qa="sex-female"><span id="sex-options-label-2-span" data-qa="sex-options-label-2-span">Женский</span></label>
           </div></fieldset>
           <div class="measurements" id="measurements" data-qa="measurements">
-            <label for="height" id="height-label" data-qa="height-label">Рост, <span data-unit>см</span><input id="height" name="height" type="number" min="100" max="250" step="1" value="175" required data-qa="height-input"></label>
-            <label class="bmi-only" for="weight" id="weight-label" data-qa="weight-label">Вес, <span data-unit>кг</span><input id="weight" name="weight" type="number" min="30" max="300" step="0.1" value="70" required data-qa="weight-input"></label>
+            <label for="height" id="height-label" data-qa="height-label">Рост, <span data-unit data-qa="height-unit">см</span><input id="height" name="height" type="number" min="100" max="250" step="1" value="175" required data-qa="height-input"></label>
+            <label class="bmi-only" for="weight" id="weight-label" data-qa="weight-label">Вес, <span data-unit data-qa="weight-unit">кг</span><input id="weight" name="weight" type="number" min="30" max="300" step="0.1" value="70" required data-qa="weight-input"></label>
             <label class="bmi-only" for="age" id="age-label" data-qa="age-label">Возраст, лет<input id="age" name="age" type="number" min="18" max="100" step="1" value="25" required data-qa="age-input"></label>
           </div>
           <div class="waist-measurement bmi-only" id="waist-measurement" data-qa="waist-measurement">
-            <label for="waist" id="waist-label" data-qa="waist-label">Обхват талии для WHtR, <span data-unit>см</span>
+            <label for="waist" id="waist-label" data-qa="waist-label">Обхват талии для WHtR, <span data-unit data-qa="waist-unit">см</span>
               <input id="waist" name="waist" type="text" inputmode="decimal" aria-describedby="waist-hint" data-qa="waist-input">
             </label>
             <p class="hint" id="waist-hint" data-qa="waist-hint">Необязательно. Измерьте талию посередине между нижними рёбрами и верхом тазовых костей после обычного выдоха.</p>
           </div>
-          <fieldset id="navy-measurements" class="navy-only">
+          <fieldset id="navy-measurements" class="navy-only" data-qa="navy-measurements">
             <legend>Обхваты для оценки процента жира</legend>
             <div class="measurements">
-              <label for="navy-waist"><span id="navy-waist-label">Живот</span>, <span data-unit>см</span>
-                <input id="navy-waist" name="navyWaist" inputmode="decimal" aria-describedby="waist-guide">
+              <label for="navy-waist" data-qa="navy-waist-field"><span id="navy-waist-label" data-qa="navy-waist-label">Живот</span>, <span data-unit data-qa="navy-waist-unit">см</span>
+                <input id="navy-waist" name="navyWaist" inputmode="decimal" aria-describedby="waist-guide" data-qa="navy-waist-input">
               </label>
-              <label for="neck">Шея, <span data-unit>см</span>
-                <input id="neck" name="neck" inputmode="decimal" aria-describedby="neck-guide">
+              <label for="neck" data-qa="neck-field">Шея, <span data-unit data-qa="neck-unit">см</span>
+                <input id="neck" name="neck" inputmode="decimal" aria-describedby="neck-guide" data-qa="neck-input">
               </label>
-              <label for="hips" id="hips-label" hidden>Бёдра, <span data-unit>см</span>
-                <input id="hips" name="hips" inputmode="decimal" aria-describedby="hips-guide-caption">
+              <label for="hips" id="hips-label" hidden data-qa="hips-label">Бёдра, <span data-unit data-qa="hips-unit">см</span>
+                <input id="hips" name="hips" inputmode="decimal" aria-describedby="hips-guide-caption" data-qa="hips-input">
               </label>
             </div>
           </fieldset>
@@ -84,16 +84,16 @@
           </select>
           <p id="activity-hint" class="hint bmi-only" data-qa="activity-hint">Сидячий образ жизни, мало движения и нет регулярных тренировок.</p>
           <button type="submit" id="submit" data-qa="calculate-button">Рассчитать</button>
-          <button type="button" class="secondary" id="clear-saved">Очистить сохранённые данные</button>
-          <p class="hint" id="storage-status" role="status">Введённые данные сохраняются в этом браузере.</p>
+          <button type="button" class="secondary" id="clear-saved" data-qa="clear-saved-button">Очистить сохранённые данные</button>
+          <p class="hint" id="storage-status" role="status" data-qa="storage-status">Введённые данные сохраняются в этом браузере.</p>
           <p id="error" class="error" role="alert" hidden data-qa="validation-error"></p>
           <section class="result" id="result-panel" aria-live="polite" aria-atomic="true" aria-busy="false" data-qa="result-panel">
             <p id="empty" class="hint" data-qa="result-placeholder">Результат появится после расчёта.</p>
             <div id="results" hidden data-qa="calculation-results">
-              <div class="result-line navy-only" id="body-fat-result-line">
-                <span>Процент жира по US Navy</span><strong id="body-fat-percent"></strong>
+              <div class="result-line navy-only" id="body-fat-result-line" data-qa="body-fat-result-line">
+                <span>Процент жира по US Navy</span><strong id="body-fat-percent" data-qa="body-fat-result"></strong>
               </div>
-              <div class="bmi-only">
+              <div class="bmi-only" data-qa="bmi-result-content">
               <div class="result-line" id="result-line" data-qa="result-line"><span id="result-line-span" data-qa="result-line-span">ИМТ</span><strong id="bmi" data-qa="bmi-result"></strong></div>
               <p id="category" class="hint" data-qa="bmi-category"></p>
               <div class="result-line" id="waist-result-line" hidden data-qa="waist-result-line">
@@ -151,37 +151,37 @@
             <p class="hint" id="age-note" data-qa="age-note">Иллюстрации обозначают возраст. Расчёт доступен с 18 лет.</p>
           </div>
         </section>
-        <section class="visuals navy-only" id="navy-guide" aria-labelledby="navy-guide-title">
-          <h2 id="navy-guide-title">Как снять мерки</h2>
-          <div class="measurement-guide">
-            <figure>
+        <section class="visuals navy-only" id="navy-guide" aria-labelledby="navy-guide-title" data-qa="navy-guide">
+          <h2 id="navy-guide-title" data-qa="navy-guide-title">Как снять мерки</h2>
+          <div class="measurement-guide" data-qa="measurement-guide">
+            <figure data-qa="neck-guide">
               <svg viewBox="0 0 120 130" aria-hidden="true">
                 <use href="#measurement-torso"/>
-                <ellipse class="tape" cx="60" cy="42" rx="14" ry="4"/>
+                <ellipse class="tape" cx="60" cy="42" rx="14" ry="4" data-qa="neck-tape"/>
               </svg>
-              <figcaption id="neck-guide"><strong>Шея</strong>Чуть ниже гортани.</figcaption>
+              <figcaption id="neck-guide" data-qa="neck-guide-caption"><strong>Шея</strong>Чуть ниже гортани.</figcaption>
             </figure>
-            <figure>
+            <figure data-qa="waist-guide">
               <svg viewBox="0 0 120 130" aria-hidden="true">
                 <use href="#measurement-torso"/>
-                <ellipse id="abdomen-tape" class="tape" cx="60" cy="93" rx="26" ry="5"/>
-                <ellipse id="waist-tape" class="tape" cx="60" cy="82" rx="24" ry="5" hidden/>
+                <ellipse id="abdomen-tape" class="tape" cx="60" cy="93" rx="26" ry="5" data-qa="abdomen-tape"/>
+                <ellipse id="waist-tape" class="tape" cx="60" cy="82" rx="24" ry="5" hidden data-qa="waist-tape"/>
               </svg>
-              <figcaption id="waist-guide"><strong id="waist-guide-title">Живот</strong><span id="waist-guide-text">На уровне пупка.</span></figcaption>
+              <figcaption id="waist-guide" data-qa="waist-guide-caption"><strong id="waist-guide-title" data-qa="waist-guide-title">Живот</strong><span id="waist-guide-text" data-qa="waist-guide-text">На уровне пупка.</span></figcaption>
             </figure>
-            <figure id="hips-guide" hidden>
+            <figure id="hips-guide" hidden data-qa="hips-guide">
               <svg viewBox="0 0 120 130" aria-hidden="true">
                 <use href="#measurement-torso"/>
-                <ellipse class="tape" cx="60" cy="115" rx="34" ry="5"/>
+                <ellipse class="tape" cx="60" cy="115" rx="34" ry="5" data-qa="hips-tape"/>
               </svg>
-              <figcaption id="hips-guide-caption"><strong>Бёдра</strong>По самой широкой части ягодиц.</figcaption>
+              <figcaption id="hips-guide-caption" data-qa="hips-guide-caption"><strong>Бёдра</strong>По самой широкой части ягодиц.</figcaption>
             </figure>
           </div>
           <p class="hint">Держите ленту ровно и не затягивайте. Живот и талию измеряйте после обычного выдоха.</p>
         </section>
       </div>
-      <details class="navy-only">
-        <summary>Как работает US Navy</summary>
+      <details class="navy-only" data-qa="navy-formula-details">
+        <summary data-qa="navy-formula-toggle">Как работает US Navy</summary>
         <p>Метод оценивает процент жира по росту и обхватам. Для мужчин он использует разницу между обхватами живота и шеи. Для женщин складывает обхваты талии и бёдер и вычитает обхват шеи. Результат зависит от точности замеров.</p>
       </details>
     </form>
@@ -201,7 +201,7 @@
       <h3>Распределение жира</h3>
       <p>Каждый обладает своими особенностями тела и организма, в том числе это касается и распределения жировых отложений. Так, у одних женщин на животе незначительное количество жира, а в области трицепсов и на бедрах – избыток. У других все наоборот. Что касается мужчин, в большинстве случаев отложения жира в основном наблюдаются в области живота. На снимках наглядно показано, в каких частях наиболее часто откладывается жир у женского и мужского полов.</p>
       <figure class="body-fat-figure">
-        <img src="/body-fat-distribution.jpg" width="850" height="331" loading="lazy" alt="Мужские и женские фигуры в профиль с разными пропорциями">
+        <img src="/body-fat-distribution.jpg" width="850" height="331" loading="lazy" alt="Мужские и женские фигуры в профиль с разными пропорциями" data-qa="body-fat-distribution-image">
         <figcaption>Примеры различий в форме тела и распределении жира.</figcaption>
       </figure>
       <h3>Особенности фигуры</h3>
@@ -212,7 +212,7 @@
       <p>В процессе накачивания тела формируется рельеф, мышцы становятся более заметными и по виду  напоминают бороздки. Также важно иметь представление, что такое васкулярность. По мере снижения процента содержания жира на теле появляются вены – в этом и заключается смысл данного термина.</p>
       <h3>Содержание жира в процентном выражении: мужское тело</h3>
         <figure class="body-fat-figure">
-          <img src="/body-fat-men.jpg" width="850" height="990" loading="lazy" alt="Девять мужских фигур с подписями от 3–4% до 40% жира">
+          <img src="/body-fat-men.jpg" width="850" height="990" loading="lazy" alt="Девять мужских фигур с подписями от 3–4% до 40% жира" data-qa="body-fat-men-image">
           <figcaption>Мужские фигуры</figcaption>
         </figure>
       <h4>3-4%</h4>
@@ -235,7 +235,7 @@
       <p>Как и в предыдущем случае, жировые отложения сосредоточены в талии и области живота. Объем талии может превышать 145см. При таком показателе человек сталкивается с рядом проблем передвижения, особенно по ступенькам. Трудно наклоняться. Это первые сигналы ожирения!</p>
       <h3>Содержание жира в процентном выражении: женское тело</h3>
         <figure class="body-fat-figure">
-          <img src="/body-fat-women.jpg" width="850" height="990" loading="lazy" alt="Девять женских фигур с подписями от 10–12% до 50% жира">
+          <img src="/body-fat-women.jpg" width="850" height="990" loading="lazy" alt="Девять женских фигур с подписями от 10–12% до 50% жира" data-qa="body-fat-women-image">
           <figcaption>Женские фигуры</figcaption>
         </figure>
       <h4>10-12%</h4>
