@@ -1,5 +1,8 @@
 package api_tests;
 
+import health.TestServer;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.json.Json;
 
@@ -16,8 +19,19 @@ import static org.junit.jupiter.api.Assertions.*;
 class ApiTests {
 
     //адрес
-    private static final URI CALCULATE_URL =
-            URI.create("http://localhost:8080/api/calculate");
+    private static TestServer server;
+    private static URI calculateUrl;
+
+    @BeforeAll
+    static void startServer() throws java.io.IOException {
+        server = new TestServer();
+        calculateUrl = URI.create(server.url() + "/api/calculate");
+    }
+
+    @AfterAll
+    static void stopServer() {
+        if (server != null) server.close();
+    }
 
     //базовый запрос
     private static final String BASE_FORM =
@@ -28,7 +42,7 @@ class ApiTests {
 
     //метод для пост запросов
     private HttpResponse<String> postCalculate(String body) throws Exception {
-        var request = HttpRequest.newBuilder(CALCULATE_URL)
+        var request = HttpRequest.newBuilder(calculateUrl)
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
@@ -297,13 +311,13 @@ class ApiTests {
     // Проверяем ответ API на неверный HTTP-метод и неизвестный путь.
     @Test
     void API_16() throws Exception {
-        var getRequest = HttpRequest.newBuilder(CALCULATE_URL).GET().build();
+        var getRequest = HttpRequest.newBuilder(calculateUrl).GET().build();
         var getResponse = client.send(getRequest, HttpResponse.BodyHandlers.ofString());
 
         assertEquals(405, getResponse.statusCode(), getResponse.body());
         assertEquals("POST", getResponse.headers().firstValue("Allow").orElse(""));
 
-        var wrongPathRequest = HttpRequest.newBuilder(CALCULATE_URL.resolve("/api/calculate/other"))
+        var wrongPathRequest = HttpRequest.newBuilder(calculateUrl.resolve("/api/calculate/other"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(BASE_FORM))
                 .build();
@@ -324,7 +338,7 @@ class ApiTests {
 
         for (int i = 0; i < contentTypes.length; i++) {
             String contentType = contentTypes[i];
-            var request = HttpRequest.newBuilder(CALCULATE_URL)
+            var request = HttpRequest.newBuilder(calculateUrl)
                     .POST(HttpRequest.BodyPublishers.ofString(BASE_FORM));
 
             if (contentType != null) {
@@ -375,19 +389,19 @@ class ApiTests {
 
         for (String[] resource : resources) {
             String path = resource[0];
-            var request = HttpRequest.newBuilder(CALCULATE_URL.resolve(path)).GET().build();
+            var request = HttpRequest.newBuilder(calculateUrl.resolve(path)).GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.discarding());
 
             assertEquals(200, response.statusCode(), path);
             assertEquals(resource[1], response.headers().firstValue("Content-Type").orElse(""), path);
         }
 
-        var unknownPath = HttpRequest.newBuilder(CALCULATE_URL.resolve("/unknown-page"))
+        var unknownPath = HttpRequest.newBuilder(calculateUrl.resolve("/unknown-page"))
                 .GET()
                 .build();
         assertEquals(404, client.send(unknownPath, HttpResponse.BodyHandlers.discarding()).statusCode());
 
-        var postToHome = HttpRequest.newBuilder(CALCULATE_URL.resolve("/"))
+        var postToHome = HttpRequest.newBuilder(calculateUrl.resolve("/"))
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
         var response = client.send(postToHome, HttpResponse.BodyHandlers.discarding());

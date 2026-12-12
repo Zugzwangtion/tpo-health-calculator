@@ -144,19 +144,13 @@ API принимает длины в сантиметрах, вес в кило�
 
 Исходники тестов размещаются в папке tests. Для тестов интерфейса в IntelliJ IDEA используется папка tests/gui_tests.
 
-Для ЛР3 нужны JDK 17 или новее, Maven и установленный Google Chrome. Maven собирает и запускает набор ЛР3. Каждый тест поднимает свой локальный сервер, поэтому заранее запускать `run.ps1` для этого набора не требуется.
+Для запуска юнит-тестов нужны JDK 17 или новее и Maven.
 
 Запускайте Maven из корня проекта. Настройка `.mvn/maven.config` направляет Maven в кэш проекта `build/lab3-m2`. На новой копии проекта зависимости загружаются при первом запуске.
 
-Для полного запуска `mvn test` сначала запустите `./run.ps1` в отдельном терминале: API и Cucumber ожидают сервер на `localhost:8080`. GUI-тестам нужен доступ к сайту на Render. Для запуска только ЛР3:
+`mvn test` запускает юнит-тесты [CalculatorTest](tests/health/CalculatorTest.java). Они напрямую вызывают методы Calculator без сервера и браузера.
 
-```powershell
-mvn dependency:go-offline
-mvn test -Dtest=CalculatorWebUiTest
-mvn '-Dtest=CalculatorWebUiTest#calculatesBmiAndRendersMockedResults' test
-```
-
-Для нестандартного пути к Chrome передайте `'-Dchrome.binary=C:\путь\к\chrome.exe'`. Параметр `'-DshowBrowser=true'` показывает окно во время теста. Требования, результаты и шаги для преподавателя приведены в [отчёте ЛР3](docs/lab3-report.md) и [материалах для защиты](docs/lab3-defense.md).
+Для полного запуска выполните `./run.ps1` в отдельном терминале, затем `mvn '-Dtest=CalculatorTest,ApiTests,GuiTests,RunCucumberTest' test`. API и Cucumber ожидают сервер на `localhost:8080`. GUI-тестам нужен доступ к сайту на Render.
 
 Если работающий экземпляр держит `build/health-calculator.jar` открытым, текущие исходники можно собрать и запустить на свободном порту из каталога Maven:
 

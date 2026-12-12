@@ -1,5 +1,7 @@
 # Защита лабораторной работы № 3
 
+> Архив ЛР3. Описанные здесь браузерные тесты с Mockito удалены из проекта. Актуальные команды приведены в [README](../README.md).
+
 ## Как объяснить работу
 
 | Понятие | Объяснение | Пример в проекте |
@@ -31,4 +33,4 @@
 6. Открыть `calculatesBmiAndRendersMockedResults`. Показать `thenReturn`, программный ввод и нажатие, проверку числа на экране, точных аргументов и одного вызова. В [browser.js](../test-resources/lab3/browser.js) показать `input`, `click` и ожидание завершения запроса в `submit`.
 7. Показать `rejectsEmptyRequiredFieldsBeforeCalculation` и `recoversFromCalculatorErrorAndUpdatesResultOnRepeatedSubmission`. В первом случае показать `verifyNoInteractions()`, во втором показать `thenThrow`, проверку текста ошибки и успешное восстановление.
 8. В отдельной вкладке PowerShell выполнить `mvn '-Dtest=CalculatorWebUiTest#calculatesBmiAndRendersMockedResults' test`. При необходимости добавить `'-DshowBrowser=true'`, чтобы Chrome показал окно на время теста.
-9. Выполнить `mvn test`, показать счётчик успешно выполненных тестов и открыть `target/surefire-reports/TEST-health.CalculatorWebUiTest.xml`.
+9. Выполнить `mvn -Dtest=CalculatorWebUiTest test`, показать счётчик успешно выполненных тестов и открыть `target/surefire-reports/TEST-health.CalculatorWebUiTest.xml`.

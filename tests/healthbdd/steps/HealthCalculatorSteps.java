@@ -1,5 +1,6 @@
 package healthbdd.steps;
 
+import health.TestServer;
 import io.cucumber.java.*;
 import io.cucumber.java.en.*;
 import org.junit.jupiter.api.Assertions;
@@ -13,7 +14,25 @@ import java.util.*;
 public class HealthCalculatorSteps {
     private WebDriver driver;
     private WebDriverWait wait;
-    private String baseUrl = System.getProperty("baseUrl", System.getenv().getOrDefault("BASE_URL","http://localhost:8080"));
+    private static TestServer server;
+    private static String baseUrl;
+
+    @BeforeAll
+    public static void startServer() throws java.io.IOException {
+        baseUrl = System.getProperty("baseUrl", System.getenv("BASE_URL"));
+        if (baseUrl == null || baseUrl.isBlank()) {
+            server = new TestServer();
+            baseUrl = server.url();
+        }
+    }
+
+    @AfterAll
+    public static void stopServer() {
+        if (server != null) {
+            server.close();
+            server = null;
+        }
+    }
 
     @Before
     public void start() {
