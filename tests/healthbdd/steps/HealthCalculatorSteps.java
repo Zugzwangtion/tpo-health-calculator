@@ -139,7 +139,6 @@ public class HealthCalculatorSteps {
             default -> throw new IllegalArgumentException("Неизвестное поле: " + field);
         };
 
-        // Очищаем поле с клавиатуры, чтобы страница увидела изменение.
         el(id).sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
         submit();
     }
