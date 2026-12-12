@@ -146,11 +146,13 @@ API принимает длины в сантиметрах, вес в кило�
 
 Для ЛР3 нужны JDK 17 или новее, Maven и установленный Google Chrome. Maven собирает и запускает набор ЛР3. Каждый тест поднимает свой локальный сервер, поэтому заранее запускать `run.ps1` для этого набора не требуется.
 
-Запускайте Maven из корня проекта. Настройка `.mvn/maven.config` направляет Maven в кэш проекта `build/lab3-m2`. Если кэш уже заполнен, достаточно `mvn test`. На новой копии проекта зависимости загружаются при первом запуске.
+Запускайте Maven из корня проекта. Настройка `.mvn/maven.config` направляет Maven в кэш проекта `build/lab3-m2`. На новой копии проекта зависимости загружаются при первом запуске.
+
+Для полного запуска `mvn test` сначала запустите `./run.ps1` в отдельном терминале: API и Cucumber ожидают сервер на `localhost:8080`. GUI-тестам нужен доступ к сайту на Render. Для запуска только ЛР3:
 
 ```powershell
 mvn dependency:go-offline
-mvn test
+mvn test -Dtest=CalculatorWebUiTest
 mvn '-Dtest=CalculatorWebUiTest#calculatesBmiAndRendersMockedResults' test
 ```
 
