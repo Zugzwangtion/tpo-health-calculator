@@ -11,21 +11,24 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class Server {
-    private static final Calculator CALCULATOR = new Calculator();
-
     public static void main(String[] args) throws IOException {
         // On a hosting platform PORT is supplied by the environment.
         String configuredPort = System.getenv().getOrDefault("PORT", "8080");
         int port = Integer.parseInt(args.length == 0 ? configuredPort : args[0]);
         String bindAddress = System.getenv().getOrDefault("BIND_ADDRESS", "127.0.0.1");
-        HttpServer server = HttpServer.create(new InetSocketAddress(bindAddress, port), 0);
-        server.createContext("/api/calculate", Server::calculate);
-        server.createContext("/", Server::staticFile);
+        HttpServer server = create(new InetSocketAddress(bindAddress, port), new Calculator());
         server.start();
-        System.out.println("Откройте http://localhost:" + port);
+        System.out.println("Откройте http://localhost:" + server.getAddress().getPort());
     }
 
-    private static void calculate(HttpExchange exchange) throws IOException {
+    static HttpServer create(InetSocketAddress address, Calculator calculator) throws IOException {
+        HttpServer server = HttpServer.create(address, 0);
+        server.createContext("/api/calculate", exchange -> calculate(exchange, calculator));
+        server.createContext("/", Server::staticFile);
+        return server;
+    }
+
+    private static void calculate(HttpExchange exchange, Calculator calculator) throws IOException {
         if (!exchange.getRequestURI().getPath().equals("/api/calculate")) {
             send(exchange, 404, "application/json", "{\"error\":\"Страница не найдена.\"}");
             return;
@@ -51,7 +54,7 @@ public final class Server {
             double height = number(form, "height", "Рост");
             String sex = required(form, "sex");
             if ("navy".equals(form.get("mode"))) {
-                Double percent = bodyFat(form, sex, height);
+                Double percent = bodyFat(form, sex, height, calculator);
                 if (percent == null) throw new IllegalArgumentException("Заполните все обхваты для US Navy.");
                 send(exchange, 200, "application/json", "{\"bodyFatPercent\":" + percent + "}");
                 return;
@@ -59,11 +62,11 @@ public final class Server {
             int age;
             try { age = Integer.parseInt(required(form, "age")); }
             catch (NumberFormatException e) { throw new IllegalArgumentException("Возраст: целое число от 18 до 100 лет."); }
-            Calculator.Result result = CALCULATOR.calculate(sex, age,
+            Calculator.Result result = calculator.calculate(sex, age,
                     height, number(form, "weight", "Вес"), required(form, "activity"));
             String ratio = form.getOrDefault("waist", "").isBlank() ? "null"
-                    : Double.toString(CALCULATOR.waistToHeightRatio(number(form, "waist", "Обхват талии"), height));
-            Double bodyFat = bodyFat(form, sex, height);
+                    : Double.toString(calculator.waistToHeightRatio(number(form, "waist", "Обхват талии"), height));
+            Double bodyFat = bodyFat(form, sex, height, calculator);
             String json = String.format(Locale.ROOT,
                     "{\"bmi\":%.8f,\"category\":\"%s\",\"restingCalories\":%.4f,\"dailyCalories\":%d,"
                             + "\"harrisBenedictCalories\":%.4f,\"waistToHeightRatio\":%s,\"bodyFatPercent\":%s}",
@@ -76,8 +79,8 @@ public final class Server {
         }
     }
 
-    private static Double bodyFat(Map<String, String> form, String sex, double height) {
-        return CALCULATOR.bodyFatPercent(sex, height,
+    private static Double bodyFat(Map<String, String> form, String sex, double height, Calculator calculator) {
+        return calculator.bodyFatPercent(sex, height,
                 optionalNumber(form, "navyWaist", "Талия US Navy"),
                 optionalNumber(form, "neck", "Шея"),
                 "female".equals(sex) ? optionalNumber(form, "hips", "Бёдра") : null);
